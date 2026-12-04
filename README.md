@@ -1,4 +1,4 @@
-# Stage 3b 抓牌簿
+# 杀戮尖塔AI抓牌簿
 
 Slay the Spire 2 强化学习智能体（Stage 3b 60M checkpoint）在 v0.114.0 标准 A10 下每个角色 1000 局的抓牌、休息处和对手统计，并与 spirenet.dev 公开数据对照。
 
