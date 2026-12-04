@@ -28,7 +28,7 @@ img{max-width:100%}
   --accent:#5fb3a8; --ours:#5fb3a8; --theirs:#d5a35e; --good:#5cc483; --bad:#e2775f; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--ground);color:var(--ink);font:14px/1.55 var(--f-body);margin:0}
-.wrap{max-width:1280px;margin:0 auto;padding-block:22px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1440px;margin:0 auto;padding-block:22px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1{font:700 26px/1.2 var(--f-display);margin:0;letter-spacing:.02em;text-wrap:balance}
 h2{font:700 18px/1.3 var(--f-display);margin:0;text-wrap:balance}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
@@ -93,7 +93,7 @@ label.inline{display:inline-flex;gap:6px;align-items:center;color:var(--mut)}
 /* table */
 .tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{position:sticky;top:0;background:var(--panel);color:var(--mut);font-weight:600;font-size:12px;cursor:pointer}
 td.l,th.l{text-align:left}
 th.g,td.g{border-left:1px solid var(--line)}
@@ -103,7 +103,12 @@ tr.thinr td{color:var(--mut)}
 tr.row{cursor:pointer}
 tr.row:hover td{background:var(--chip)}
 .hb{display:inline-block;height:7px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px}
-td .thumb{width:46px;height:35px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:8px;border-bottom:2px solid var(--rc);background:var(--chip)}
+td.name{min-width:190px}
+td.name span{vertical-align:middle}
+.rar{display:inline-flex;align-items:center;gap:6px}
+.rar i{width:8px;height:8px;border-radius:50%;display:inline-block}
+td.num{font-size:12.5px}
+td .thumb{width:46px;height:35px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:12px;border-bottom:2px solid var(--rc);background:var(--chip)}
 .pos{color:var(--good);font-weight:600}.neg{color:var(--bad);font-weight:600}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(10,14,20,.45);z-index:20}
@@ -262,12 +267,12 @@ function tile(r){
     <div class="tfoot"><span>通关卡组持有</span><span class="num">${pct(r.hold)}</span></div></div></button>`;
 }
 function table(R){
-  const cols=[["zh","卡牌",1],["rar","稀有度",1],["sh","展示"],["rate","抓牌率"],["rw","通关局抓牌率",0,1],["rl","失败局抓牌率"],["wp","抓了的通关率",0,1],["ws","没抓的通关率"],["lift","Δ"],["hold","通关卡组持有率",1,1],[null,"分幕抓牌 (1/2/3)",1,1],["sp","spirenet 抓牌率",0,1],["fpd","强制抓测试",1,1]];
+  const cols=[["zh","卡牌",1],["rar","稀有度",1],["sh","展示"],["rate","抓牌率"],["rw","通关局抓牌率",0,1],["rl","失败局抓牌率"],["wp","抓了的通关率",0,1],["ws","没抓的通关率"],["lift","Δ"],["hold","通关卡组持有率",1,1],[null,"分幕抓牌 (1/2/3)",1,1],["sp","spirenet 抓牌率",0,1]];
   const th=([k,t,l,g])=>`<th class="${l?"l":""}${g?" g":""}"${k?` data-k="${k}"`:""}${k===st.sort?` aria-sort="${st.dir>0?"ascending":"descending"}"`:""}>${t}${k===st.sort?(st.dir>0?" ▲":" ▼"):""}</th>`;
   return `<div class="tw"><table><thead><tr>${cols.map(th).join("")}</tr></thead><tbody>
   ${R.map(r=>{const src=img(r.img),g=r.gap;const gc=g==null?"":g>=.2?"neg":g<=-.2?"pos":"";const lc=r.lift==null?"":r.lift>=.15?"pos":r.lift<=-.15?"neg":"";
    const fp=r.fp?`模型选 ${pct(r.fp[2]/r.fp[1])} → 强制 ${pct(r.fp[3]/r.fp[1])} <span class="small">(${r.fp[1]} 对)</span>`:"";
-   return `<tr class="row${r.sh<20?" thinr":""}" data-id="${r.id}" style="--rc:${RC[r.rar]||"var(--r-other)"}"><td class="l">${src?`<img class="thumb" src="${src}" alt="" loading="lazy">`:`<span class="thumb" style="display:inline-block"></span>`}${esc(r.zh)}</td><td class="l">${RZ[r.rar]||"—"}</td><td>${r.sh}</td><td>${pct(r.rate)}</td><td class="g">${pct(r.rw)}</td><td>${pct(r.rl)}</td><td class="g">${pct(r.wp)}<span class="small"> ${r.rp}</span></td><td>${pct(r.ws)}<span class="small"> ${r.rs-r.rp}</span></td><td class="${lc}">${r.lift==null?"—":(r.lift>0?"+":"")+(r.lift*100).toFixed(0)}</td><td class="l g"><span class="hb" style="width:${Math.round((r.hold||0)*80)}px"></span>${pct(r.hold)}</td><td class="l g num">${r.act.map(([p,s])=>s?Math.round(100*p/s)+"%":"—").join(" / ")}</td><td class="g">${r.sp?pct(r.sp.rate):"—"}</td><td class="l g">${fp}</td></tr>`}).join("")}</tbody></table></div>`;
+   return `<tr class="row${r.sh<20?" thinr":""}" data-id="${r.id}" style="--rc:${RC[r.rar]||"var(--r-other)"}"><td class="l name">${src?`<img class="thumb" src="${src}" alt="" loading="lazy">`:`<span class="thumb" style="display:inline-block"></span>`}<span>${esc(r.zh)}</span></td><td class="l"><span class="rar"><i style="background:${RC[r.rar]||"var(--r-other)"}"></i>${RZ[r.rar]||"—"}</span></td><td>${r.sh}</td><td>${pct(r.rate)}</td><td class="g">${pct(r.rw)}</td><td>${pct(r.rl)}</td><td class="g">${pct(r.wp)}<span class="small"> ${r.rp}</span></td><td>${pct(r.ws)}<span class="small"> ${r.rs-r.rp}</span></td><td class="${lc}">${r.lift==null?"—":(r.lift>0?"+":"")+(r.lift*100).toFixed(0)}</td><td class="l g"><span class="hb" style="width:${Math.round((r.hold||0)*80)}px"></span>${pct(r.hold)}</td><td class="l g num">${r.act.map(([p,s])=>s?Math.round(100*p/s)+"%":"—").join(" / ")}</td><td class="g">${r.sp?pct(r.sp.rate):"—"}</td></tr>`}).join("")}</tbody></table></div>`;
 }
 function renderCards(){
   const R=filtered();
